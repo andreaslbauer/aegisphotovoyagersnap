@@ -1,0 +1,143 @@
+name: aegisphotovoyager
+base: core24
+adopt-info: aegisphotovoyager
+compression: lzo
+title: Aegis Photo Voyager
+contact: mailto:support@yourprivacysw.com
+license: Proprietary
+issues: https://www.yourprivacysw.com/support
+website: https://www.yourprivacysw.com/apps/aegisphotovoyager/aegisphotovoyager.html
+summary: Premium local-first photo AI management application
+description: |
+  Aegis Photo Voyager is a powerful photo organization and management
+  application designed for massive image collections. Focuses on privacy,
+  speed, and chronological organization with local AI enrichment.
+  Provides image data extraction, face recognition, and image similarity clustering.
+  The snap package contains all AI dependencies for face recognition and similarity clustering.
+  The application requires Ollama or LM Studio to be installed separately, plus appropriate 
+  models for image analysis and embeddings.
+
+grade: stable
+confinement: classic
+
+apps:
+  aegisphotovoyager:
+    command: venv/bin/python3 $SNAP/main.py
+    environment:
+      LD_LIBRARY_PATH: $SNAP/usr/lib/x86_64-linux-gnu:$SNAP/venv/lib/python3.12/site-packages/PySide6:$SNAP/venv/lib/python3.12/site-packages/PySide6/Qt/lib:$SNAP/usr/lib/x86_64-linux-gnu/libproxy:$LD_LIBRARY_PATH
+      PYTHONHOME: $SNAP/usr
+      PYTHONPATH: $SNAP/venv/lib/python3.12/site-packages:$SNAP/usr/lib/python3.12:$SNAP/usr/lib/python3.12/lib-dynload
+      QTWEBENGINEPROCESS_PATH: $SNAP/venv/lib/python3.12/site-packages/PySide6/Qt/libexec/QtWebEngineProcess
+      QTWEBENGINE_DISABLE_SANDBOX: "1"
+    plugs:
+      - home
+      - network
+      - opengl
+      - removable-media
+      - desktop
+      - desktop-legacy
+      - x11
+      - wayland
+      - gsettings
+
+parts:
+  aegisphotovoyager:
+    plugin: dump
+    source: .
+    override-build: |
+      craftctl default
+      # Get version for adopt-info
+      VERSION=$(cat version.txt | tr -d '[:space:]')
+      craftctl set version=$VERSION
+      # Setup virtual environment
+      python3 -m venv $CRAFT_PART_INSTALL/venv
+      $CRAFT_PART_INSTALL/venv/bin/pip install -r requirements.txt
+    stage-packages:
+      - libgl1
+      - libnss3
+      - libxcb-cursor0
+      - libasound2
+      - libfontconfig1
+      - libxcomposite1
+      - libxdamage1
+      - libxfixes3
+      - libxi6
+      - libxrandr2
+      - libxtst6
+      - libxkbcommon-x11-0
+      - libwayland-client0
+      - libwayland-egl1
+      - libgbm1
+      - libnspr4
+      - libdbus-1-3
+      - libxcb-icccm4
+      - libxcb-image0
+      - libxcb-keysyms1
+      - libxcb-render-util0
+      - libxcb-shape0
+      - libxcb-xinerama0
+      - libxcb-xkb1
+      - libxkbcommon0
+      - libx11-6
+      - libopenblas0
+      - liblapack3
+      - fontconfig
+      - libfontconfig1
+      - fonts-dejavu-core
+      - fonts-freefont-ttf
+      - libproxy1v5
+      - glib-networking
+      - libssl3
+      - openssl
+      - ca-certificates
+      - libxkbfile1
+      - libxshmfence1
+      - libatk1.0-0
+      - libatk-bridge2.0-0
+      - libcups2
+      - libdrm2
+      - libxslt1.1
+      - libxml2
+      - libexpat1
+      - libfontconfig1
+      - libgbm1
+      - libpci3
+      - libudev1
+      - libxkbcommon0
+      - libxshmfence1
+      - libgl1-mesa-dri
+      - python3
+      - python3.12
+      - python3.12-minimal
+      - libpython3.12-minimal
+      - libpython3.12-stdlib
+      - libpython3.12
+      - python3-venv
+    build-packages:
+      - build-essential
+      - cmake
+      - python3
+      - python3-pip
+      - python3-venv
+      - python3-dev
+      - libgl1-mesa-dev
+      - libxkbcommon-dev
+      - libx11-dev
+      - libxcb-cursor-dev
+
+  code:
+    plugin: dump
+    source: .
+    override-build: |
+      craftctl default
+      # Security: Remove source code from the final snap
+      rm -f $CRAFT_PART_INSTALL/src/utils/security.py
+      rm -f $CRAFT_PART_INSTALL/src/utils/security.c
+    stage:
+      - main.py
+      - src
+      - version.txt
+      - assets
+      - LICENSES.html
+      - LICENSES.md
+      - README.md
